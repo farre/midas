@@ -1372,7 +1372,8 @@ def bp_to_ui(bp):
         obj["line"] = line
     if source is not None:
         obj["source"] = {"name": path.basename(source), "path": source}
-    if bp.locations is not None and len(bp.locations) != 0:
+    # bp.locations does not exist on gdb versions before 2022
+    if hasattr(bp, 'locations') and bp.locations is not None and len(bp.locations) != 0:
         obj["instructionReference"] = hex(bp.locations[0].address)
 
     return obj
