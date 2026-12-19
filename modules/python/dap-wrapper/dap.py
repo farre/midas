@@ -978,10 +978,37 @@ def set_ins_bps(args):
 
     return {"breakpoints": [bp_to_ui(x) for x in breakpoints["address"].values()]}
 
+def decode_source(source):
+    """Decode a Source object.
+    Finds and returns the filename of a given Source object."""
+    if "path" in source:
+        return source["path"]
+
+    if "sourceReference" not in source or source["sourceReference"] <= 0:
+        if "path" in source:
+            return source["path"]
+        raise Exception("either 'path' or 'sourceReference' must appear in Source")
+
+    ref = source["sourceReference"]
+    global _id_map
+    if ref not in _id_map:
+        raise Exception("no sourceReference " + str(ref))
+
+    return _id_map[ref]["path"]
 
 @request("source", Args(["sourceReference"], ["source"]))
 def source(args):
-    raise Exception("source not implemented")
+    if args["source"] is None:
+        args["source"] = {"sourceReference": args["sourceReference"]}
+
+    filename = decode_source(args["source"])
+    content = None
+    # Can throw a FileNotFoundError that will appear in VSCode as
+    # Communications error: [Errno 2] No such file or directory
+    with open(filename) as f:
+        content = f.read()
+
+    return {"content": content}
 
 
 @request("stepBack", Args(["threadId"], ["singleThread", "granularity"]))
