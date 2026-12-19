@@ -74,8 +74,10 @@ class Logger:
         return res
 
     def atexit(self):
-        self.perf.close()
-        self.debug.close()
+        if self.perf is not None:
+            self.perf.close()
+        if self.debug is not None:
+            self.debug.close()
         for log in self.custom.values():
             log.close()
 
